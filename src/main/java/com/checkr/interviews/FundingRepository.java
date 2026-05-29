@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Responsável por carregar e filtrar os dados.
- * Aplica: SRP (SOLID) e Information Expert (GRASP).
+ * Responsavel por carregar e filtrar os dados da fonte (CSV).
+ * Aplica: SRP (SOLID) ao isolar o acesso a dados da logica de busca.
  */
 public class FundingRepository {
     private final String filePath;
@@ -18,6 +18,7 @@ public class FundingRepository {
         this.filePath = filePath;
     }
 
+    // Le todas as linhas do CSV e as transforma em objetos FundingRecord
     private List<FundingRecord> loadAll() throws IOException {
         List<FundingRecord> records = new ArrayList<>();
         try (CSVReader reader = new CSVReader(new FileReader(filePath))) {
@@ -26,7 +27,7 @@ public class FundingRepository {
             while ((row = reader.readNext()) != null) {
                 if (firstRow) {
                     firstRow = false;
-                    continue; // Pula cabeçalho
+                    continue; // Pula a linha do cabecalho
                 }
                 records.add(new FundingRecord(row));
             }
@@ -34,11 +35,13 @@ public class FundingRepository {
         return records;
     }
 
+    // Busca todos os registros que atendem aos filtros
     public List<Map<String, String>> findWhere(Map<String, String> options) throws IOException {
         List<FundingRecord> allRecords = loadAll();
         List<Map<String, String>> results = new ArrayList<>();
 
         for (FundingRecord record : allRecords) {
+            // Delega a verificacao para o proprio registro (Expert)
             if (record.matches(options)) {
                 results.add(record.toMap());
             }
@@ -46,6 +49,7 @@ public class FundingRepository {
         return results;
     }
 
+    // Busca o primeiro registro que atende aos filtros ou lanca excecao
     public Map<String, String> findOne(Map<String, String> options) throws IOException, NoSuchEntryException {
         List<FundingRecord> allRecords = loadAll();
 

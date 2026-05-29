@@ -4,12 +4,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Representa um registro de financiamento.
- * Aplica: Creator (GRASP) e SRP (SOLID).
+ * Representa um registro de financiamento individual.
+ * Aplica: Creator (GRASP) e SRP (SOLID) ao encapsular a estrutura do dado.
  */
 public class FundingRecord {
+    // Armazena os dados da linha do CSV mapeados por nome da coluna
     private final Map<String, String> data;
 
+    // Construtor: Transforma o array de strings bruto em um mapa estruturado
     public FundingRecord(String[] row) {
         this.data = new HashMap<>();
         this.data.put("permalink", row[0]);
@@ -24,16 +26,21 @@ public class FundingRecord {
         this.data.put("round", row[9]);
     }
 
+    // Converte os dados internos de volta para um Mapa (para compatibilidade com a API original)
     public Map<String, String> toMap() {
         return new HashMap<>(data);
     }
 
     /**
-     * Information Expert (GRASP): A própria classe sabe se ela combina com os filtros.
+     * Information Expert (GRASP): A propria classe sabe verificar se seus dados
+     * coincidem com os filtros passados.
+     * @param options Mapa de filtros (chave: nome da coluna, valor: valor esperado)
+     * @return true se todos os filtros coincidirem
      */
     public boolean matches(Map<String, String> options) {
         for (String key : options.keySet()) {
             if (data.containsKey(key)) {
+                // Se o valor no registro for diferente do filtro, nao ha match
                 if (!data.get(key).equals(options.get(key))) {
                     return false;
                 }
